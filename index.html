@@ -230,10 +230,23 @@
           </div>
 
           <div class="contact-card" aria-label="Message CTA">
-            <h3 class="card-heading">Ready to get support?</h3>
-            <p class="card-text">Use the buttons below to reach me quickly.</p>
-            <div class="hero-ctas">
-              <a class="btn btn-primary" href="mailto:solomonlacwech@gmail.com?subject=IT%20Support%20Request">Send Email</a>
+            <h3 class="card-heading">Send me a message</h3>
+            <form id="contact-form" class="contact-form" novalidate>
+              <div class="form-group">
+                <input type="text" id="name" name="name" placeholder="Your name" required aria-label="Name">
+                <span class="error-msg" id="name-error"></span>
+              </div>
+              <div class="form-group">
+                <input type="email" id="email" name="email" placeholder="your@email.com" required aria-label="Email">
+                <span class="error-msg" id="email-error"></span>
+              </div>
+              <div class="form-group">
+                <textarea id="message" name="message" placeholder="Your message..." rows="4" required aria-label="Message"></textarea>
+                <span class="error-msg" id="message-error"></span>
+              </div>
+              <button type="submit" class="btn btn-primary" id="submit-btn">Send Message</button>
+              <span class="form-status" id="form-status"></span>
+            </form>
           </div>
         </div>
       </div>
@@ -362,6 +375,121 @@
 
       btn.addEventListener('click', function () {
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Contact Form Validation & Submission
+      var contactForm = document.getElementById('contact-form');
+      if (contactForm) {
+        var submitBtn = document.getElementById('submit-btn');
+        var formStatus = document.getElementById('form-status');
+        var inputs = contactForm.querySelectorAll('input, textarea');
+
+        function validateEmail(email) {
+          var re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          return re.test(email);
+        }
+
+        function clearErrors() {
+          var errors = contactForm.querySelectorAll('.error-msg');
+          errors.forEach(function (e) { e.classList.remove('show'); e.textContent = ''; });
+        }
+
+        function showError(fieldId, message) {
+          var errorEl = document.getElementById(fieldId + '-error');
+          if (errorEl) {
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+          }
+        }
+
+        contactForm.addEventListener('submit', function (e) {
+          e.preventDefault();
+          clearErrors();
+          formStatus.classList.remove('success', 'error');
+
+          var name = document.getElementById('name').value.trim();
+          var email = document.getElementById('email').value.trim();
+          var message = document.getElementById('message').value.trim();
+          var isValid = true;
+
+          if (!name) {
+            showError('name', 'Name is required');
+            isValid = false;
+          }
+          if (!email) {
+            showError('email', 'Email is required');
+            isValid = false;
+          } else if (!validateEmail(email)) {
+            showError('email', 'Invalid email format');
+            isValid = false;
+          }
+          if (!message) {
+            showError('message', 'Message is required');
+            isValid = false;
+          }
+
+          if (isValid) {
+            // Simulate sending (you can replace with actual API call)
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            
+            // Create mailto link and show success
+            setTimeout(function () {
+              var mailtoLink = 'mailto:solomonlacwech@gmail.com?subject=Contact from ' + encodeURIComponent(name) + '&body=' + encodeURIComponent(message + '\n\nFrom: ' + email);
+              formStatus.textContent = '✓ Message ready to send! Opening your email client...';
+              formStatus.classList.add('success');
+              
+              // Open email client
+              window.location.href = mailtoLink;
+              
+              // Reset form after a delay
+              setTimeout(function () {
+                contactForm.reset();
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Send Message';
+                formStatus.classList.remove('success');
+              }, 2000);
+            }, 800);
+          }
+        });
+
+        // Real-time validation on blur
+        inputs.forEach(function (input) {
+          input.addEventListener('blur', function () {
+            clearErrors();
+            var value = input.value.trim();
+            if (input.id === 'name' && value) {
+              // Name is optional on blur
+            } else if (input.id === 'email' && value && !validateEmail(value)) {
+              showError('email', 'Invalid email format');
+            }
+          });
+        });
+      }
+
+      // Smooth fade-in animations on scroll
+      var observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -100px 0px'
+      };
+
+      var animationObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.style.opacity = '1';
+            entry.target.style.transform = 'translateY(0)';
+            animationObserver.unobserve(entry.target);
+          }
+        });
+      }, observerOptions);
+
+      // Observe all cards and skill items
+      var animatedElements = document.querySelectorAll('.card, .skill, .contact-item');
+      animatedElements.forEach(function (el) {
+        el.style.opacity = '0.7';
+        el.style.transform = 'translateY(10px)';
+        el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        animationObserver.observe(el);
       });
     })();
   </script>
